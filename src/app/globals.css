@@ -1,0 +1,111 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Gabarito Variable", "Trebuchet MS", sans-serif;
+  --font-sans: "Atkinson Hyperlegible Next Variable", Verdana, sans-serif;
+
+  --color-papan: #1b4838; /* papan tulis */
+  --color-papan-tua: #12342a;
+  --color-tinta: #14231d; /* teks */
+  --color-pudar: #52645b; /* teks sekunder */
+  --color-pulpen: #2340c4; /* tindakan, pulpen biru */
+  --color-pulpen-tua: #182d91;
+  --color-stabilo: #ffd23f; /* penanda pilihan */
+  --color-garis: #cfd9d3;
+  --color-kertas: #f1f5f2;
+  --color-galat: #b3261e;
+}
+
+@layer base {
+  body {
+    @apply bg-white font-sans text-tinta antialiased;
+  }
+  h1,
+  h2,
+  h3 {
+    @apply font-display text-balance;
+  }
+  button:not(:disabled),
+  summary,
+  select {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-pulpen);
+    outline-offset: 2px;
+  }
+  .on-dark :focus-visible {
+    outline-color: var(--color-stabilo);
+  }
+  dialog::backdrop {
+    background: rgb(18 52 42 / 0.6);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    * {
+      /* biome-ignore lint/complexity/noImportantStyles: harus mengalahkan semua utilitas. */
+      transition: none !important;
+    }
+  }
+}
+
+@layer components {
+  .btn {
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-md px-4 font-semibold disabled:opacity-50;
+  }
+  .btn-primary {
+    @apply bg-pulpen text-white hover:bg-pulpen-tua;
+  }
+  .btn-plain {
+    @apply border border-tinta/40 bg-white hover:bg-kertas;
+  }
+  .btn-danger {
+    @apply bg-galat text-white hover:brightness-90;
+  }
+  .btn-icon {
+    @apply inline-flex size-11 shrink-0 items-center justify-center rounded-md hover:bg-kertas disabled:opacity-30;
+  }
+  .input {
+    @apply min-h-11 w-full rounded-md border border-tinta/50 bg-white px-3 py-2;
+  }
+  .link,
+  .prosa a {
+    @apply font-semibold text-pulpen underline decoration-2 underline-offset-4 hover:text-pulpen-tua;
+  }
+
+  .prosa {
+    @apply text-lg leading-relaxed;
+  }
+  .prosa > * + * {
+    @apply mt-4;
+  }
+  .prosa h2 {
+    @apply mt-8 text-2xl font-bold;
+  }
+  .prosa h3 {
+    @apply mt-6 text-xl font-bold;
+  }
+  .prosa ul {
+    @apply list-disc space-y-1.5 pl-6;
+  }
+  .prosa ol {
+    @apply list-decimal space-y-1.5 pl-6;
+  }
+  .prosa blockquote {
+    @apply rounded-md bg-kertas px-5 py-4;
+  }
+  .prosa table {
+    @apply w-full text-left text-base;
+  }
+  .prosa th {
+    @apply border-b-2 border-tinta py-2 pr-4 align-bottom;
+  }
+  .prosa td {
+    @apply border-b border-garis py-2 pr-4 align-top;
+  }
+  .prosa code {
+    @apply rounded bg-kertas px-1.5 py-0.5 text-[0.9em];
+  }
+  .prosa .katex-display {
+    @apply overflow-x-auto overflow-y-hidden py-1;
+  }
+}
