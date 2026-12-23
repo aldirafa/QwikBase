@@ -5,6 +5,7 @@ import { useReady, useStore } from '@/lib/store';
 import { t } from '@/lib/teks';
 import type { Database } from '@/lib/types';
 import { MaterialManager } from '../material-manager';
+import { Segmented } from '../segmented';
 import { Field, Loading, Notice } from '../ui';
 import { ClassPanel } from './classes';
 import { save } from './save';
@@ -23,24 +24,23 @@ export function AdminPage() {
   return (
     <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
       <h1 className="text-4xl font-bold">{t.admin.title}</h1>
-      <div className="mt-6 mb-8 flex overflow-x-auto border-b-2 border-garis">
-        {TABS.map((name) => (
-          <button
-            key={name}
-            type="button"
-            aria-pressed={tab === name}
-            onClick={() => setTab(name)}
-            className="min-h-12 shrink-0 px-4 font-semibold text-pudar hover:text-tinta focus-visible:-outline-offset-4 aria-pressed:bg-tinta aria-pressed:text-white"
-          >
-            {t.admin.tabs[name]}
-          </button>
-        ))}
+      <div className="mt-6 mb-8 overflow-x-auto border-b-2 border-garis">
+        <Segmented
+          label={t.admin.title}
+          options={TABS.map((name) => ({ value: name, label: t.admin.tabs[name] }))}
+          value={tab}
+          onChange={setTab}
+          buttonClass="min-h-12 px-4 text-pudar hover:text-tinta focus-visible:-outline-offset-4 aria-pressed:text-white"
+          markerClass="bg-tinta"
+        />
       </div>
-      {tab === 'pengguna' && <UserPanel db={db} />}
-      {tab === 'kelas' && <ClassPanel db={db} />}
-      {tab === 'mapel' && <SubjectPanel db={db} />}
-      {tab === 'materi' && <MaterialManager materials={db.materials} showTeacher />}
-      {tab === 'sekolah' && <SchoolPanel db={db} />}
+      <div key={tab} className="animate-muncul">
+        {tab === 'pengguna' && <UserPanel db={db} />}
+        {tab === 'kelas' && <ClassPanel db={db} />}
+        {tab === 'mapel' && <SubjectPanel db={db} />}
+        {tab === 'materi' && <MaterialManager materials={db.materials} showTeacher />}
+        {tab === 'sekolah' && <SchoolPanel db={db} />}
+      </div>
     </div>
   );
 }

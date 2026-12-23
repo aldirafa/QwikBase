@@ -16,6 +16,7 @@ import {
   Upload,
 } from 'lucide-react';
 import { useEffect, useRef } from 'react';
+import { useListMotion } from '@/lib/motion';
 import { resizeImage } from '@/lib/resize';
 import { blockProblem } from '@/lib/rules';
 import { newId } from '@/lib/store';
@@ -62,16 +63,20 @@ export function BlockEditor({ blocks, showProblems, onChange }: Props) {
       return next;
     });
 
+  const list = useListMotion<HTMLDivElement>(blocks.map((b) => b.id));
+
   return (
-    <div className="space-y-5">
+    <div ref={list} className="relative space-y-5">
       {blocks.map((block, index) => {
         const problem = showProblems ? blockProblem(block) : null;
         const position = `${t.block[block.type]} ${index + 1}`;
         return (
           <section
             key={block.id}
+            data-flip={block.id}
+            data-problem={problem ?? undefined}
             aria-label={position}
-            className={`rounded-lg border-2 ${problem ? 'border-galat' : 'border-garis'}`}
+            className={`rounded-lg border-2 bg-white transition-colors ${problem ? 'border-galat' : 'border-garis'}`}
           >
             <div className="flex items-center border-b border-garis pl-4">
               <h3 className="mr-auto font-bold">{t.block[block.type]}</h3>

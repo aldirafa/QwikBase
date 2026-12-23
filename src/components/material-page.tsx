@@ -1,7 +1,8 @@
 'use client';
 
-import { Copy, Pencil } from 'lucide-react';
+import { Check, Copy, Pencil } from 'lucide-react';
 import Link from 'next/link';
+import { useEffect, useState } from 'react';
 import { formatDate, textOn } from '@/lib/format';
 import { canEdit, canView, findMaterials } from '@/lib/rules';
 import { useReady, useStore } from '@/lib/store';
@@ -13,6 +14,12 @@ import { GradeTag, Loading, Notice } from './ui';
 export function MaterialPage({ id }: { id: string }) {
   const { db, viewer } = useStore();
   const ready = useReady();
+  const [copied, setCopied] = useState(false);
+  useEffect(() => {
+    if (!copied) return;
+    const timer = setTimeout(() => setCopied(false), 2000);
+    return () => clearTimeout(timer);
+  }, [copied]);
   if (!ready) return <Loading />;
 
   const material = db.materials.find((m) => m.id === id);
@@ -38,6 +45,7 @@ export function MaterialPage({ id }: { id: string }) {
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(window.location.href);
+      setCopied(true);
       toast(t.material.copied);
     } catch {
       toast(t.material.copyFailed);
@@ -46,7 +54,11 @@ export function MaterialPage({ id }: { id: string }) {
 
   return (
     <article>
-      <header style={{ backgroundColor: color, color: textOn(color) }}>
+      <header
+        key={id}
+        className="animate-sampul"
+        style={{ backgroundColor: color, color: textOn(color) }}
+      >
         <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-14">
           <Link
             href={`/?mapel=${material.subjectId}`}
@@ -91,7 +103,11 @@ export function MaterialPage({ id }: { id: string }) {
             </p>
             <div className="flex flex-wrap gap-3">
               <button type="button" className="btn btn-plain" onClick={copy}>
-                <Copy aria-hidden size={18} />
+                {copied ? (
+                  <Check aria-hidden size={18} className="animate-stempel" />
+                ) : (
+                  <Copy aria-hidden size={18} />
+                )}
                 {t.material.copy}
               </button>
               {canEdit(material, viewer) && (

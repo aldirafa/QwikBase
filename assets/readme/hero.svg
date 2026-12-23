@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="420" viewBox="0 0 1200 420" role="img" aria-labelledby="title desc" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">
+  <title id="title">QwikBase</title>
+  <desc id="desc">Rak buku dengan sepuluh mapel di depan papan tulis hijau. Buku Bahasa Indonesia sedang ditarik keluar.</desc>
+  <clipPath id="frame"><rect width="1200" height="420" rx="24"/></clipPath>
+  <g clip-path="url(#frame)">
+    <rect width="1200" height="420" fill="#1b4838"/>
+    <rect y="372" width="1200" height="48" fill="#a8713a"/>
+    <rect y="372" width="1200" height="7" fill="#d9a566"/>
+    <g id="title-block" fill="#ffffff">
+      <text x="60" y="150" font-size="86" font-weight="800" letter-spacing="-2">QwikBase</text>
+      <text x="62" y="212" font-size="32" font-weight="600">Rak materi untuk sekolahmu.</text>
+      <text x="62" y="264" font-size="25" fill="#dbe7e1">Guru berbagi, siswa menemukan,</text>
+      <text x="62" y="298" font-size="25" fill="#dbe7e1">sekolah mengurusnya sendiri.</text>
+    </g>
+    <g id="shelf">
+      <g><rect x="548" y="114" width="66" height="258" rx="4" fill="#0f766e"/><text transform="translate(589.0 320) rotate(-90)" font-size="23" font-weight="700" fill="#ffffff">IPA</text><path d="M554 332H608" stroke="#ffffff" stroke-opacity=".45" stroke-width="2"/><text x="581.0" y="358" font-size="20" font-weight="700" text-anchor="middle" fill="#ffffff">4</text></g>
+      <g><rect x="618" y="88" width="66" height="284" rx="4" fill="#2340c4"/><text transform="translate(659.0 320) rotate(-90)" font-size="23" font-weight="700" fill="#ffffff">Matematika</text><path d="M624 332H678" stroke="#ffffff" stroke-opacity=".45" stroke-width="2"/><text x="651.0" y="358" font-size="20" font-weight="700" text-anchor="middle" fill="#ffffff">4</text></g>
+      <g><rect x="688" y="36" width="60" height="310" rx="4" fill="#c8372d" stroke="#ffd23f" stroke-width="5"/><text transform="translate(726.0 294) rotate(-90)" font-size="23" font-weight="700" fill="#ffffff">Bahasa Indonesia</text><path d="M694 306H742" stroke="#ffffff" stroke-opacity=".45" stroke-width="2"/><text x="718.0" y="332" font-size="20" font-weight="700" text-anchor="middle" fill="#ffffff">3</text></g>
+      <g><rect x="752" y="101" width="54" height="271" rx="4" fill="#6b3fa0"/><text transform="translate(787.0 320) rotate(-90)" font-size="23" font-weight="700" fill="#ffffff">Bahasa Inggris</text><path d="M758 332H800" stroke="#ffffff" stroke-opacity=".45" stroke-width="2"/><text x="779.0" y="358" font-size="20" font-weight="700" text-anchor="middle" fill="#ffffff">2</text></g>
+      <g><rect x="810" y="75" width="54" height="297" rx="4" fill="#ffc933"/><text transform="translate(845.0 320) rotate(-90)" font-size="23" font-weight="700" fill="#14231d">IPS</text><path d="M816 332H858" stroke="#14231d" stroke-opacity=".45" stroke-width="2"/><text x="837.0" y="358" font-size="20" font-weight="700" text-anchor="middle" fill="#14231d">2</text></g>
+      <g><rect x="868" y="114" width="60" height="258" rx="4" fill="#b8541a"/><text transform="translate(906.0 320) rotate(-90)" font-size="23" font-weight="700" fill="#ffffff">Ekonomi</text><path d="M874 332H922" stroke="#ffffff" stroke-opacity=".45" stroke-width="2"/><text x="898.0" y="358" font-size="20" font-weight="700" text-anchor="middle" fill="#ffffff">3</text></g>
+      <g><rect x="932" y="88" width="54" height="284" rx="4" fill="#1d6fa5"/><text transform="translate(967.0 320) rotate(-90)" font-size="23" font-weight="700" fill="#ffffff">Fisika</text><path d="M938 332H980" stroke="#ffffff" stroke-opacity=".45" stroke-width="2"/><text x="959.0" y="358" font-size="20" font-weight="700" text-anchor="middle" fill="#ffffff">2</text></g>
+      <g><rect x="990" y="62" width="48" height="310" rx="4" fill="#a8326e"/><text transform="translate(1022.0 320) rotate(-90)" font-size="23" font-weight="700" fill="#ffffff">Kimia</text><path d="M996 332H1032" stroke="#ffffff" stroke-opacity=".45" stroke-width="2"/><text x="1014.0" y="358" font-size="20" font-weight="700" text-anchor="middle" fill="#ffffff">1</text></g>
+      <g><rect x="1042" y="101" width="54" height="271" rx="4" fill="#7a4a2b"/><text transform="translate(1077.0 320) rotate(-90)" font-size="23" font-weight="700" fill="#ffffff">Sejarah</text><path d="M1048 332H1090" stroke="#ffffff" stroke-opacity=".45" stroke-width="2"/><text x="1069.0" y="358" font-size="20" font-weight="700" text-anchor="middle" fill="#ffffff">2</text></g>
+      <g><rect x="1100" y="75" width="54" height="297" rx="4" fill="#4d7c1f"/><text transform="translate(1135.0 320) rotate(-90)" font-size="23" font-weight="700" fill="#ffffff">Informatika</text><path d="M1106 332H1148" stroke="#ffffff" stroke-opacity=".45" stroke-width="2"/><text x="1127.0" y="358" font-size="20" font-weight="700" text-anchor="middle" fill="#ffffff">2</text></g>
+    </g>
+  </g>
+</svg>

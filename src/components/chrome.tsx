@@ -7,6 +7,7 @@ import { useState } from 'react';
 import { resetPreview, setRole, useStore } from '@/lib/store';
 import { t } from '@/lib/teks';
 import type { ViewerRole } from '@/lib/types';
+import { Segmented } from './segmented';
 import { toast } from './toast';
 import { Confirm } from './ui';
 
@@ -27,25 +28,19 @@ export function PreviewBar() {
   return (
     <div className="on-dark bg-tinta text-white">
       <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-4 px-4 py-1 sm:px-6">
-        <p id="peran" className="w-full pt-1 text-sm sm:w-auto sm:pt-0">
-          {t.preview.label}
-        </p>
-        <fieldset aria-labelledby="peran" className="-ml-2.5 flex sm:ml-0">
-          {ROLES.map((role) => (
-            <button
-              key={role}
-              type="button"
-              aria-pressed={viewer.role === role}
-              onClick={() => {
-                if (!setRole(role)) return toast(t.common.storageFull);
-                router.push(HOME[role]);
-              }}
-              className="min-h-11 rounded-sm px-2.5 text-sm font-semibold hover:underline aria-pressed:bg-stabilo aria-pressed:text-tinta sm:px-3"
-            >
-              {t.role[role]}
-            </button>
-          ))}
-        </fieldset>
+        <p className="w-full pt-1 text-sm sm:w-auto sm:pt-0">{t.preview.label}</p>
+        <Segmented
+          label={t.preview.label}
+          className="-ml-2.5 sm:ml-0"
+          options={ROLES.map((role) => ({ value: role, label: t.role[role] }))}
+          value={viewer.role}
+          onChange={(role) => {
+            if (!setRole(role)) return toast(t.common.storageFull);
+            router.push(HOME[role]);
+          }}
+          buttonClass="min-h-11 px-2.5 text-sm hover:underline aria-pressed:text-tinta aria-pressed:no-underline sm:px-3"
+          markerClass="bg-stabilo"
+        />
         <button
           type="button"
           onClick={() => setConfirming(true)}

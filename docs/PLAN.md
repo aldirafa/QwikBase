@@ -40,17 +40,18 @@ QwikBase adalah knowledge base sumber terbuka untuk sekolah. Guru membagikan mat
 - [x] Admin: pengguna, kelas, mapel, materi, identitas sekolah
 - [x] Data contoh fiktif
 - [ ] Coba dengan gambar Google Drive dan OneDrive sungguhan
-- [ ] Deploy ke Vercel
+- [x] Animasi yang menjelaskan perubahan, mati saat *reduced motion*
+- [x] Deploy ke Vercel: <https://qwikbase.vercel.app>
 - [ ] Pratinjau disetujui
 
 ### 2. Repo publik
 
 - [x] Lisensi AGPL-3.0
 - [x] Repo publik
-- [ ] README dengan skill beautify-github-readme, memakai tangkapan layar final
-- [ ] About, website, dan tags GitHub
+- [x] README dengan hero dan tangkapan layar
+- [x] About, website, dan tags GitHub
 - [x] GitHub Actions: lint, tipe, tes, dan build
-- [ ] Wiki: panduan admin, guru, siswa, dan pemasangan
+- [x] Wiki: panduan siswa, guru, admin, pemasangan, dan pengembangan. Sumbernya `docs/wiki`, disalin oleh GitHub Actions
 
 ### 3. Versi produksi
 

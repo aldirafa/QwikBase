@@ -2,6 +2,7 @@
 
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
+import { reducedMotion } from '@/lib/motion';
 import { canEdit, type MaterialProblem, materialProblems } from '@/lib/rules';
 import { newId, updateDatabase, upsert, useReady, useStore } from '@/lib/store';
 import { t } from '@/lib/teks';
@@ -16,6 +17,7 @@ import {
 } from '@/lib/types';
 import { BlockEditor, newBlock } from './block-editor';
 import { Blocks } from './blocks';
+import { Segmented } from './segmented';
 import { toast } from './toast';
 import { Field, Loading, Notice } from './ui';
 
@@ -93,6 +95,14 @@ function Editor({
     setProblems(found);
     if (found.length > 0) {
       setPreview(false);
+      // Bawa penulis ke bagian pertama yang perlu dilengkapi.
+      requestAnimationFrame(() => {
+        const target = document.querySelector('[data-problem], [aria-invalid="true"]');
+        target?.scrollIntoView({
+          block: 'center',
+          behavior: reducedMotion() ? 'auto' : 'smooth',
+        });
+      });
       return;
     }
     if (!updateDatabase((d) => ({ ...d, materials: upsert(d.materials, next) }))) {
@@ -100,7 +110,7 @@ function Editor({
       return;
     }
     setDirty(false);
-    toast(status === 'terbit' ? t.editor.published : t.editor.saved);
+    toast(status === 'terbit' ? t.editor.published : t.editor.saved, t.status[status]);
     router.push(
       status === 'terbit' ? `/materi/${next.id}` : viewer.role === 'admin' ? '/admin' : '/guru',
     );
@@ -112,24 +122,24 @@ function Editor({
     <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <h1 className="text-4xl font-bold">{existing ? t.editor.edit : t.editor.create}</h1>
-        <div className="flex rounded-md border border-tinta/40 p-1">
-          {[false, true].map((value) => (
-            <button
-              key={String(value)}
-              type="button"
-              aria-pressed={preview === value}
-              onClick={() => setPreview(value)}
-              className="min-h-10 rounded-sm px-4 font-semibold aria-pressed:bg-tinta aria-pressed:text-white"
-            >
-              {value ? t.editor.preview : t.editor.write}
-            </button>
-          ))}
+        <div className="rounded-md border border-tinta/40 p-1">
+          <Segmented
+            label={t.editor.content}
+            options={[
+              { value: 'tulis', label: t.editor.write },
+              { value: 'hasil', label: t.editor.preview },
+            ]}
+            value={preview ? 'hasil' : 'tulis'}
+            onChange={(value) => setPreview(value === 'hasil')}
+            buttonClass="min-h-10 px-4 aria-pressed:text-white"
+            markerClass="bg-tinta"
+          />
         </div>
       </div>
 
       <div className="mt-8 grid gap-x-12 gap-y-10 lg:grid-cols-[minmax(0,1fr)_20rem]">
         {preview ? (
-          <div className="min-w-0 max-w-2xl">
+          <div className="min-w-0 max-w-2xl animate-muncul">
             <h2 className="text-4xl font-bold">{draft.title || t.editor.title}</h2>
             <p className="mt-3 mb-8 text-xl text-pudar">{draft.summary}</p>
             <Blocks blocks={draft.blocks} />

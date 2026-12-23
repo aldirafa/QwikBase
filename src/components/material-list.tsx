@@ -3,6 +3,7 @@
 import { FileText, Image as ImageIcon, Link2, Lock, Play } from 'lucide-react';
 import Link from 'next/link';
 import { formatDate } from '@/lib/format';
+import { useListMotion } from '@/lib/motion';
 import { useStore } from '@/lib/store';
 import { t } from '@/lib/teks';
 import type { BlockType, Material } from '@/lib/types';
@@ -12,8 +13,9 @@ const ICONS = { teks: FileText, gambar: ImageIcon, youtube: Play, tautan: Link2 
 
 export function MaterialList({ materials }: { materials: Material[] }) {
   const { db } = useStore();
+  const list = useListMotion<HTMLUListElement>(materials.map((m) => m.id));
   return (
-    <ul className="mt-6 border-b border-garis">
+    <ul ref={list} className="relative mt-6 border-b border-garis">
       {materials.map((material) => {
         const subject = db.subjects.find((s) => s.id === material.subjectId);
         const teacher = db.users.find((u) => u.id === material.teacherId);
@@ -21,11 +23,12 @@ export function MaterialList({ materials }: { materials: Material[] }) {
         return (
           <li
             key={material.id}
-            className="relative grid gap-x-8 gap-y-2 border-t border-garis py-5 pl-5 hover:bg-kertas sm:grid-cols-[1fr_13rem]"
+            data-flip={material.id}
+            className="group relative grid gap-x-8 gap-y-2 border-t border-garis py-5 pl-5 hover:bg-kertas sm:grid-cols-[1fr_13rem]"
           >
             <span
               aria-hidden
-              className="absolute inset-y-3 left-0 w-1.5 rounded-sm"
+              className="absolute inset-y-3 left-0 w-1.5 origin-left rounded-sm transition-transform duration-200 ease-geser group-hover:scale-x-200"
               style={{ backgroundColor: subject?.color }}
             />
             <div className="min-w-0">

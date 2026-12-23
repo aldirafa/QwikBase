@@ -14,6 +14,43 @@
   --color-garis: #cfd9d3;
   --color-kertas: #f1f5f2;
   --color-galat: #b3261e;
+
+  --ease-geser: cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  /* Buku ditaruh ke rak, sekali saat pertama dibuka. */
+  --animate-taruh: taruh 520ms var(--ease-geser) backwards;
+  /* Sampul materi terbuka dari sisi punggung buku. */
+  --animate-sampul: sampul 420ms var(--ease-geser) backwards;
+  --animate-muncul: muncul 240ms var(--ease-geser) backwards;
+  /* Stempel status sesudah materi diterbitkan atau disimpan. */
+  --animate-stempel: stempel 320ms var(--ease-geser) backwards;
+
+  @keyframes taruh {
+    from {
+      opacity: 0;
+      transform: translateY(-3.5rem) rotate(-4deg);
+    }
+  }
+  @keyframes sampul {
+    from {
+      clip-path: inset(0 100% 0 0);
+    }
+    to {
+      clip-path: inset(0);
+    }
+  }
+  @keyframes muncul {
+    from {
+      opacity: 0;
+      transform: translateY(0.75rem);
+    }
+  }
+  @keyframes stempel {
+    from {
+      opacity: 0;
+      transform: scale(2) rotate(-14deg);
+    }
+  }
 }
 
 @layer base {
@@ -40,17 +77,29 @@
   dialog::backdrop {
     background: rgb(18 52 42 / 0.6);
   }
+  dialog[open] {
+    animation: var(--animate-muncul);
+  }
+  dialog[open]::backdrop {
+    animation: muncul 200ms ease-out;
+  }
   @media (prefers-reduced-motion: reduce) {
     * {
       /* biome-ignore lint/complexity/noImportantStyles: harus mengalahkan semua utilitas. */
       transition: none !important;
+      /* biome-ignore lint/complexity/noImportantStyles: harus mengalahkan semua utilitas. */
+      animation: none !important;
+    }
+    dialog::backdrop {
+      /* biome-ignore lint/complexity/noImportantStyles: harus mengalahkan semua utilitas. */
+      animation: none !important;
     }
   }
 }
 
 @layer components {
   .btn {
-    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-md px-4 font-semibold disabled:opacity-50;
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-md px-4 font-semibold transition duration-150 active:translate-y-0.5 disabled:opacity-50;
   }
   .btn-primary {
     @apply bg-pulpen text-white hover:bg-pulpen-tua;
@@ -62,7 +111,7 @@
     @apply bg-galat text-white hover:brightness-90;
   }
   .btn-icon {
-    @apply inline-flex size-11 shrink-0 items-center justify-center rounded-md hover:bg-kertas disabled:opacity-30;
+    @apply inline-flex size-11 shrink-0 items-center justify-center rounded-md transition duration-150 hover:bg-kertas active:scale-90 disabled:opacity-30;
   }
   .input {
     @apply min-h-11 w-full rounded-md border border-tinta/50 bg-white px-3 py-2;

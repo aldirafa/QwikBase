@@ -2,7 +2,7 @@
 
 import { Search } from 'lucide-react';
 import { useSearchParams } from 'next/navigation';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { textOn } from '@/lib/format';
 import { type Filters, findMaterials } from '@/lib/rules';
 import { useReady, useStore } from '@/lib/store';
@@ -131,7 +131,7 @@ export function Library() {
         {results.length > 0 ? (
           <MaterialList materials={results} />
         ) : (
-          <div className="py-16">
+          <div className="animate-muncul py-16">
             <h2 className="text-2xl font-bold">{t.shelf.empty}</h2>
             <p className="mt-2 text-lg text-pudar">{t.shelf.emptyHelp}</p>
           </div>
@@ -152,8 +152,16 @@ interface ShelfProps {
   onSelect: (id: string) => void;
 }
 
+let arranged = false;
+
 /** Tebal buku mengikuti jumlah materi. Buku tanpa hasil diredupkan. */
 function Shelf({ subjects, count, total, selected, onSelect }: ShelfProps) {
+  // Rak hanya ditata sekali per kunjungan, bukan setiap kembali dari materi.
+  const [arrange] = useState(() => !arranged);
+  useEffect(() => {
+    arranged = true;
+  }, []);
+
   return (
     <div className="-mx-4 min-w-0 self-end overflow-x-auto px-4 sm:-mx-6 sm:px-6 lg:mx-0 lg:px-0">
       <fieldset aria-label={t.shelf.books} className="flex w-max items-end gap-1 pt-8 lg:ml-auto">
@@ -172,10 +180,11 @@ function Shelf({ subjects, count, total, selected, onSelect }: ShelfProps) {
                 color: textOn(subject.color),
                 width: 46 + Math.min(total(subject.id), 8) * 7,
                 height: 248 + ((index * 37) % 5) * 14,
+                animationDelay: arrange ? `${index * 45}ms` : undefined,
               }}
-              className={`relative flex shrink-0 flex-col items-center justify-between rounded-t-sm pt-4 pb-3 transition-transform duration-200 focus-visible:-outline-offset-4 ${
+              className={`relative flex shrink-0 flex-col items-center justify-between rounded-t-sm pt-4 pb-3 transition duration-300 ease-geser focus-visible:-outline-offset-4 ${
                 active ? '-translate-y-6 ring-4 ring-stabilo ring-inset' : 'hover:-translate-y-2'
-              } ${matches === 0 && !active ? 'opacity-45' : ''}`}
+              } ${matches === 0 && !active ? 'opacity-45' : ''} ${arrange ? 'animate-taruh' : ''}`}
             >
               <span className="min-h-0 rotate-180 overflow-hidden font-display text-xl leading-tight font-bold text-ellipsis whitespace-nowrap [writing-mode:vertical-rl]">
                 {subject.name}

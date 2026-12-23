@@ -2,11 +2,13 @@
 
 import { useEffect, useSyncExternalStore } from 'react';
 
-let current: { text: string } | null = null;
+let current: { id: number; text: string; stamp?: string } | null = null;
+let nextId = 0;
 const listeners = new Set<() => void>();
 
-export function toast(text: string | null) {
-  current = text ? { text } : null;
+/** stamp: kata status yang dicap di samping pesan, misalnya "Terbit". */
+export function toast(text: string | null, stamp?: string) {
+  current = text ? { id: nextId++, text, stamp } : null;
   for (const listener of listeners) listener();
 }
 
@@ -33,7 +35,17 @@ export function Toaster() {
       className="pointer-events-none fixed inset-x-4 bottom-4 z-40 flex justify-center"
     >
       {message && (
-        <p className="rounded-md bg-tinta px-5 py-3 font-semibold text-white">{message.text}</p>
+        <p
+          key={message.id}
+          className="flex animate-muncul items-center gap-4 rounded-md bg-tinta px-5 py-3 font-semibold text-white"
+        >
+          {message.text}
+          {message.stamp && (
+            <span className="-rotate-6 animate-stempel rounded-sm border-2 border-stabilo px-2 font-display font-bold text-stabilo [animation-delay:180ms]">
+              {message.stamp}
+            </span>
+          )}
+        </p>
       )}
     </div>
   );

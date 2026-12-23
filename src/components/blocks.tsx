@@ -123,7 +123,7 @@ function Video({ block }: { block: Extract<Block, { type: 'youtube' }> }) {
               loading="lazy"
               className="size-full object-cover opacity-80 group-hover:opacity-100"
             />
-            <span className="absolute inset-0 m-auto flex size-16 items-center justify-center rounded-full bg-stabilo text-tinta">
+            <span className="absolute inset-0 m-auto flex size-16 items-center justify-center rounded-full bg-stabilo text-tinta transition-transform duration-200 ease-geser group-hover:scale-115 group-active:scale-95">
               <Play aria-hidden fill="currentColor" size={28} />
             </span>
           </button>
@@ -142,14 +142,18 @@ function Resource({ block }: { block: Extract<Block, { type: 'tautan' }> }) {
       href={href}
       target="_blank"
       rel="noreferrer"
-      className="flex items-start gap-4 rounded-md border-2 border-pulpen p-5 hover:bg-kertas"
+      className="group flex items-start gap-4 rounded-md border-2 border-pulpen p-5 transition-colors hover:bg-kertas"
     >
       <span className="min-w-0 flex-1">
         <span className="block font-display text-lg font-bold text-pulpen">{block.title}</span>
         {block.description && <span className="mt-1 block">{block.description}</span>}
         <span className="mt-1 block text-sm text-pudar">{linkSource(block.url)}</span>
       </span>
-      <ExternalLink aria-hidden className="mt-1 shrink-0 text-pulpen" size={20} />
+      <ExternalLink
+        aria-hidden
+        className="mt-1 shrink-0 text-pulpen transition-transform duration-200 ease-geser group-hover:translate-x-1 group-hover:-translate-y-1"
+        size={20}
+      />
       <span className="sr-only">{t.material.openTab}</span>
     </a>
   );
