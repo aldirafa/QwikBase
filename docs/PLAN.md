@@ -23,6 +23,8 @@ QwikBase adalah knowledge base sumber terbuka untuk sekolah. Guru membagikan mat
 | Bahasa | Indonesia. Semua teks antarmuka ada di `src/lib/teks.ts` supaya mudah diterjemahkan. |
 | Data siswa | Hanya nama, kelas, dan akun, mengingat UU PDP. |
 | Database | Postgres standar. Lokasinya dipilih per sekolah: Neon, Supabase, atau server sekolah. |
+| Cara masuk | Akun buatan admin. Google Workspace dan Microsoft 365 menyusul per sekolah kalau ada. |
+| Gambar unggahan | Disimpan di Postgres supaya satu cadangan sudah lengkap. Pindahkan ke penyimpanan objek kalau ukurannya mulai memberatkan. |
 | Alat | Bun, Next.js, TypeScript, Tailwind CSS, Biome. |
 
 ## Di luar cakupan
@@ -39,10 +41,11 @@ QwikBase adalah knowledge base sumber terbuka untuk sekolah. Guru membagikan mat
 - [x] Guru: tulis, simpan draf, terbitkan, edit, hapus
 - [x] Admin: pengguna, kelas, mapel, materi, identitas sekolah
 - [x] Data contoh fiktif
-- [ ] Coba dengan gambar Google Drive dan OneDrive sungguhan
+- [x] Tautan gambar OneDrive diuji: tautan berbagi biasa hanya menjadi tombol, sekarang editor memperingatkan guru
+- [ ] Coba gambar Google Drive sungguhan
 - [x] Animasi yang menjelaskan perubahan, mati saat *reduced motion*
 - [x] Deploy ke Vercel: <https://qwikbase.vercel.app>
-- [ ] Pratinjau disetujui
+- [x] Pratinjau disetujui
 
 ### 2. Repo publik
 
@@ -55,19 +58,21 @@ QwikBase adalah knowledge base sumber terbuka untuk sekolah. Guru membagikan mat
 
 ### 3. Versi produksi
 
-Dikerjakan sekali setelah pratinjau disetujui, sebelum ada sekolah yang deal. Lokasi database tetap dipilih per sekolah.
+Kodenya dikerjakan sebelum ada sekolah yang deal. Database sungguhan baru dibuat saat ada sekolah yang memesan, di lokasi pilihan sekolah itu.
 
-- [ ] Skema Postgres dan migrasi
-- [ ] Login dan pemeriksaan hak akses di server
-- [ ] Penyimpanan gambar
+- [x] Skema Postgres dan migrasi
+- [x] Login dengan akun buatan admin, dan pemeriksaan hak akses di server
+- [x] Penyimpanan gambar di Postgres
 - [ ] Opsional: pilih gambar dari OneDrive (lihat catatan di bawah)
-- [ ] Impor siswa dari CSV
-- [ ] Kenaikan kelas di awal tahun ajaran
-- [ ] Cadangan dan pemulihan data
+- [x] Impor siswa dari CSV
+- [x] Kenaikan kelas di awal tahun ajaran
+- [x] Panduan cadangan dan pemulihan data
+- [ ] Opsional: login Google Workspace atau Microsoft 365, sesuai kebutuhan sekolah
+- [ ] Uji coba di Neon dan Vercel dengan data uji
 
 ### 4. Pemasangan dan pelatihan
 
-- [ ] Panduan pemasangan di cloud dan server sekolah
+- [x] Panduan pemasangan di cloud dan server sekolah
 - [ ] Materi pelatihan admin dan guru
 - [ ] Paket jasa, harga, dan batas dukungan
 
@@ -85,8 +90,7 @@ App registration yang sama bisa dipakai untuk login dengan akun Microsoft sekola
 
 ## Belum diputuskan
 
-1. Cara siswa masuk: akun dari admin, Google Workspace sekolah, atau keduanya.
-2. Kerangka persetujuan orang tua dan perjanjian pemrosesan data dengan sekolah.
+1. Kerangka persetujuan orang tua dan perjanjian pemrosesan data dengan sekolah.
 
 ## Batasan pratinjau
 

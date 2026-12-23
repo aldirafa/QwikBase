@@ -1,9 +1,12 @@
 'use client';
 
 import { Pencil, Trash2 } from 'lucide-react';
-import type { FormEvent, ReactNode } from 'react';
+import { type FormEvent, type ReactNode, useState } from 'react';
+import { type Change, changeProblem } from '@/lib/changes';
+import { commitChange, useStore } from '@/lib/store';
 import { t } from '@/lib/teks';
-import { Dialog } from '../ui';
+import { toast } from '../toast';
+import { Confirm, Dialog } from '../ui';
 
 export function RowActions({
   name,
@@ -36,22 +39,33 @@ export function RowActions({
   );
 }
 
+/** Isian yang menyimpan satu perubahan. Alasan penolakan tampil di dalam jendela. */
 export function FormDialog({
   title,
-  error,
-  onSubmit,
+  change,
+  action = t.common.save,
+  message = t.admin.saved,
   onClose,
   children,
 }: {
   title: string;
-  error: string | null;
-  onSubmit: () => void;
+  change: () => Change;
+  action?: string;
+  message?: string;
   onClose: () => void;
   children: ReactNode;
 }) {
-  const submit = (event: FormEvent) => {
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const submit = async (event: FormEvent) => {
     event.preventDefault();
-    onSubmit();
+    setBusy(true);
+    const problem = await commitChange(change());
+    setBusy(false);
+    setError(problem);
+    if (problem) return;
+    toast(message);
+    onClose();
   };
   return (
     <Dialog title={title} onClose={onClose}>
@@ -66,13 +80,37 @@ export function FormDialog({
           <button type="button" className="btn btn-plain" onClick={onClose}>
             {t.common.cancel}
           </button>
-          <button type="submit" className="btn btn-primary">
-            {t.common.save}
+          <button type="submit" className="btn btn-primary" disabled={busy}>
+            {action}
           </button>
         </div>
       </form>
     </Dialog>
   );
+}
+
+/** Menampilkan alasannya langsung kalau data tidak boleh dihapus. */
+export function useDelete() {
+  const { db, viewer } = useStore();
+  const [target, setTarget] = useState<{ name: string; change: Change } | null>(null);
+  const request = (name: string, change: Change) => {
+    const problem = changeProblem(db, viewer, change);
+    if (problem) toast(problem);
+    else setTarget({ name, change });
+  };
+  const dialog = target && (
+    <Confirm
+      title={t.admin.deleteTitle(target.name)}
+      body={t.admin.deleteBody}
+      action={t.common.remove}
+      onClose={() => setTarget(null)}
+      onConfirm={async () => {
+        toast((await commitChange(target.change)) ?? t.admin.deleted);
+        setTarget(null);
+      }}
+    />
+  );
+  return { request, dialog };
 }
 
 /** Kepala tabel. Kolom terakhir selalu tindakan, labelnya hanya untuk pembaca layar. */
@@ -97,5 +135,3 @@ export function Table({ columns, children }: { columns: string[]; children: Reac
     </div>
   );
 }
-
-export const sameName = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();

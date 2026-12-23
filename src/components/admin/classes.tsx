@@ -1,32 +1,38 @@
 'use client';
 
-import { Plus } from 'lucide-react';
+import { GraduationCap, Plus } from 'lucide-react';
 import { useState } from 'react';
-import { materialsOfClass, studentsOfClass } from '@/lib/rules';
-import { newId, upsert } from '@/lib/store';
+import { newId } from '@/lib/id';
+import { studentsOfClass } from '@/lib/rules';
 import { t } from '@/lib/teks';
 import { type Database, GRADES, type Grade, type SchoolClass } from '@/lib/types';
-import { toast } from '../toast';
-import { Confirm, Field, GradeTag } from '../ui';
-import { FormDialog, RowActions, sameName, Table } from './parts';
-import { save } from './save';
+import { Field, GradeTag } from '../ui';
+import { FormDialog, RowActions, Table, useDelete } from './parts';
+import { PromoteClasses } from './promote';
 
 export function ClassPanel({ db }: { db: Database }) {
   const [editing, setEditing] = useState<SchoolClass | null>(null);
-  const [deleting, setDeleting] = useState<SchoolClass | null>(null);
+  const [promoting, setPromoting] = useState(false);
+  const { request, dialog } = useDelete();
   const classes = [...db.classes].sort(
     (a, b) => a.grade - b.grade || a.name.localeCompare(b.name, 'id'),
   );
   return (
     <>
-      <button
-        type="button"
-        className="btn btn-primary"
-        onClick={() => setEditing({ id: newId(), name: '', grade: 7 })}
-      >
-        <Plus aria-hidden size={20} />
-        {t.admin.addClass}
-      </button>
+      <div className="flex flex-wrap gap-3">
+        <button
+          type="button"
+          className="btn btn-primary"
+          onClick={() => setEditing({ id: newId(), name: '', grade: 7 })}
+        >
+          <Plus aria-hidden size={20} />
+          {t.admin.addClass}
+        </button>
+        <button type="button" className="btn btn-plain" onClick={() => setPromoting(true)}>
+          <GraduationCap aria-hidden size={20} />
+          {t.promote.open}
+        </button>
+      </div>
       <Table columns={[t.admin.className, t.admin.grade, t.admin.students]}>
         {classes.map((c) => (
           <tr key={c.id}>
@@ -39,32 +45,15 @@ export function ClassPanel({ db }: { db: Database }) {
               <RowActions
                 name={c.name}
                 onEdit={() => setEditing(c)}
-                onDelete={() =>
-                  studentsOfClass(db, c.id) + materialsOfClass(db, c.id) > 0
-                    ? toast(t.admin.classInUse)
-                    : setDeleting(c)
-                }
+                onDelete={() => request(c.name, { type: 'hapusKelas', id: c.id })}
               />
             </td>
           </tr>
         ))}
       </Table>
       {editing && <ClassForm db={db} initial={editing} onClose={() => setEditing(null)} />}
-      {deleting && (
-        <Confirm
-          title={t.admin.deleteTitle(deleting.name)}
-          body={t.admin.deleteBody}
-          action={t.common.remove}
-          onClose={() => setDeleting(null)}
-          onConfirm={() => {
-            save(
-              (d) => ({ ...d, classes: d.classes.filter((c) => c.id !== deleting.id) }),
-              t.admin.deleted,
-            );
-            setDeleting(null);
-          }}
-        />
-      )}
+      {promoting && <PromoteClasses db={db} onClose={() => setPromoting(false)} />}
+      {dialog}
     </>
   );
 }
@@ -79,22 +68,10 @@ function ClassForm({
   onClose: () => void;
 }) {
   const [item, setItem] = useState(initial);
-  const [error, setError] = useState<string | null>(null);
-  const submit = () => {
-    if (db.classes.some((c) => c.id !== item.id && sameName(c.name, item.name))) {
-      return setError(t.admin.nameTaken);
-    }
-    if (item.grade !== initial.grade && materialsOfClass(db, item.id) > 0) {
-      return setError(t.admin.classGradeInUse);
-    }
-    const next = { ...item, name: item.name.trim() };
-    if (save((d) => ({ ...d, classes: upsert(d.classes, next) }))) onClose();
-  };
   return (
     <FormDialog
       title={db.classes.some((c) => c.id === initial.id) ? t.admin.editClass : t.admin.addClass}
-      error={error}
-      onSubmit={submit}
+      change={() => ({ type: 'simpanKelas', item: { ...item, name: item.name.trim() } })}
       onClose={onClose}
     >
       <Field label={t.admin.className}>

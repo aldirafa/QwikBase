@@ -1,3 +1,5 @@
+import { LIVE } from './mode';
+
 /**
  * Semua teks antarmuka ada di sini.
  * Untuk menambah bahasa, buat objek lain bertipe Teks, misalnya `en`.
@@ -21,6 +23,7 @@ const id = {
     about: 'Tentang',
     signedInAs: (name: string) => `Masuk sebagai ${name}`,
     guest: 'Belum masuk',
+    account: 'Akun saya',
   },
   footer: {
     made: 'Dibuat dengan QwikBase, perangkat lunak bebas berlisensi AGPL-3.0.',
@@ -37,6 +40,78 @@ const id = {
     storageFull:
       'Penyimpanan browser penuh atau diblokir. Hapus beberapa gambar, lalu simpan lagi.',
     goShelf: 'Ke rak materi',
+    forbidden: 'Kamu tidak punya izin untuk melakukan ini.',
+    signedOut: 'Sesi kamu sudah berakhir. Masuk lagi di tab baru, lalu simpan ulang.',
+    invalid: 'Ada isian yang terlalu panjang atau tidak valid. Periksa lagi.',
+    offline: 'Server tidak bisa dihubungi. Periksa internetmu, lalu coba lagi.',
+  },
+  failure: {
+    title: 'QwikBase sedang tidak bisa dibuka',
+    body: 'Data sekolah gagal dimuat. Tunggu sebentar, lalu coba lagi. Kalau tetap gagal, hubungi admin sekolah.',
+    retry: 'Coba lagi',
+  },
+  account: {
+    signIn: 'Masuk',
+    signOut: 'Keluar',
+    signInTitle: (school: string) => `Masuk ke ${school}`,
+    signInIntro: 'Pakai akun dari admin sekolah.',
+    password: 'Kata sandi',
+    remember: 'Ingat saya di perangkat ini',
+    rememberHelp: 'Jangan dicentang di komputer yang dipakai bersama.',
+    failed: {
+      salah: 'Nama akun atau kata sandi salah. Kalau lupa, minta yang baru ke admin sekolah.',
+      terlaluSering: 'Terlalu banyak percobaan. Tunggu 15 menit, lalu coba lagi.',
+    },
+    firstTitle: 'Buat kata sandimu sendiri',
+    firstIntro: 'Kata sandi dari admin hanya untuk masuk pertama kali.',
+    change: 'Ganti kata sandi',
+    changed: 'Kata sandi diganti. Perangkat lain sudah dikeluarkan.',
+    current: 'Kata sandi sekarang',
+    next: 'Kata sandi baru',
+    nextHelp: 'Minimal 8 karakter. Gabungan beberapa kata lebih mudah diingat.',
+    repeat: 'Ulangi kata sandi baru',
+    tooShort: 'Kata sandi minimal 8 karakter.',
+    different: 'Kedua kata sandi baru tidak sama.',
+    same: 'Kata sandi baru harus berbeda dari yang sekarang.',
+    wrongCurrent: 'Kata sandi sekarang salah.',
+  },
+  importer: {
+    open: 'Impor siswa',
+    title: 'Impor siswa',
+    intro:
+      'Pakai kolom nama dan kelas. Kolom nama akun boleh ditambahkan. Kelasnya harus sudah ada.',
+    choose: 'Pilih berkas CSV',
+    paste: 'Atau tempel dari spreadsheet',
+    example: 'nama,kelas\nRani Lestari,7A\nBimo Saputra,7B',
+    noName: (line: number) => `Baris ${line}: nama kosong.`,
+    noClass: (line: number, name: string) =>
+      name ? `Baris ${line}: kelas "${name}" belum ada.` : `Baris ${line}: kelas kosong.`,
+    taken: (line: number, username: string) =>
+      `Baris ${line}: nama akun "${username}" sudah dipakai.`,
+    moreErrors: (n: number) => `Dan ${n} baris lain.`,
+    ready: (n: number) => `${n} siswa siap diimpor.`,
+    action: 'Impor',
+    progress: (done: number, total: number) => `Mengimpor ${done} dari ${total}`,
+    doneTitle: (n: number) => `${n} siswa sudah masuk`,
+    doneBody:
+      'Unduh daftar akun untuk dibagikan. Kata sandinya tidak bisa dilihat lagi setelah jendela ini ditutup.',
+    partial: (n: number, reason: string) => `${n} siswa belum masuk. ${reason}`,
+    download: 'Unduh daftar akun',
+    columns: ['Nama', 'Kelas', 'Nama akun', 'Kata sandi awal'],
+  },
+  promote: {
+    open: 'Kenaikan kelas',
+    title: 'Kenaikan kelas',
+    intro:
+      'Semua siswa di satu kelas pindah bersama. Siswa yang tinggal kelas bisa diatur satu per satu sesudahnya.',
+    students: (n: number) => `${n} siswa`,
+    stay: 'Tidak berubah',
+    to: (name: string) => `Naik ke ${name}`,
+    graduate: 'Lulus',
+    warning:
+      'Lakukan sekali saja per tahun ajaran. Akun siswa yang lulus dinonaktifkan. Tidak ada tombol batal.',
+    action: 'Pindahkan siswa',
+    done: 'Siswa sudah dipindahkan.',
   },
   grade: (grade: number | string) => `Kelas ${grade}`,
   school: (grade: number) => (grade <= 9 ? 'SMP' : 'SMA'),
@@ -64,7 +139,9 @@ const id = {
     empty: 'Belum ada materi yang cocok.',
     emptyHelp: 'Coba kata lain atau hapus filter.',
     guestNote: (n: number) =>
-      `${n} materi lain hanya untuk siswa yang sudah masuk. Pilih peran Siswa di atas untuk melihatnya.`,
+      LIVE
+        ? `${n} materi lain hanya untuk siswa yang sudah masuk.`
+        : `${n} materi lain hanya untuk siswa yang sudah masuk. Pilih peran Siswa di atas untuk melihatnya.`,
   },
   material: {
     updated: (date: string) => `Diperbarui ${date}`,
@@ -89,7 +166,9 @@ const id = {
     intro: 'Materi yang kamu tulis untuk siswa.',
     write: 'Tulis materi',
     only: 'Halaman ini untuk guru.',
-    onlyHelp: 'Pilih peran Guru di bagian atas untuk mencobanya.',
+    onlyHelp: LIVE
+      ? 'Masuk dengan akun guru untuk membukanya.'
+      : 'Pilih peran Guru di bagian atas untuk mencobanya.',
     empty: 'Belum ada materi.',
     emptyHelp: 'Tulis materi pertamamu. Kamu bisa menyimpannya sebagai draf dulu.',
     deleteTitle: (title: string) => `Hapus "${title}"?`,
@@ -131,6 +210,10 @@ const id = {
     imageUrl: 'Alamat gambar atau tautan Google Drive',
     imageHelp:
       'Di Google Drive, bagikan gambar ke "Siapa saja yang memiliki link". Untuk OneDrive, pakai alamat dari menu Sematkan.',
+    imageLinkOnly:
+      'Tautan ini tidak bisa tampil sebagai gambar. Siswa hanya melihat tombol "Buka gambar". Unggah gambarnya, atau pakai alamat dari menu Sematkan di OneDrive.',
+    imageUploading: 'Mengunggah...',
+    imageRejected: 'Gambar gagal diunggah. Periksa internetmu atau pakai gambar yang lebih kecil.',
     imageUpload: 'Unggah gambar',
     imageUploaded: 'Gambar unggahan terpasang.',
     imageReplace: 'Ganti',
@@ -149,6 +232,7 @@ const id = {
       isi: 'Tambahkan minimal satu bagian isi.',
       blok: 'Lengkapi bagian isi yang ditandai.',
       kelas: 'Pilih minimal satu kelas.',
+      mapel: 'Mapelnya sudah tidak ada. Pilih mapel lain.',
     },
     blockProblem: {
       teksKosong: 'Teks masih kosong.',
@@ -162,7 +246,9 @@ const id = {
   admin: {
     title: 'Kelola sekolah',
     only: 'Halaman ini untuk admin.',
-    onlyHelp: 'Pilih peran Admin di bagian atas untuk mencobanya.',
+    onlyHelp: LIVE
+      ? 'Masuk dengan akun admin untuk membukanya.'
+      : 'Pilih peran Admin di bagian atas untuk mencobanya.',
     tabs: {
       pengguna: 'Pengguna',
       kelas: 'Kelas',
@@ -187,6 +273,14 @@ const id = {
     inactive: 'Nonaktif',
     activeHelp: 'Akun aktif bisa masuk',
     usernameTaken: 'Nama akun ini sudah dipakai.',
+    usernameInvalid:
+      'Nama akun minimal 2 karakter: huruf kecil, angka, titik, strip, atau garis bawah.',
+    nameEmpty: 'Isi namanya.',
+    classMissing: 'Pilih kelas yang tersedia.',
+    chooseClass: 'Pilih kelas',
+    firstPassword: 'Kata sandi awal',
+    newPassword: 'Buat kata sandi baru',
+    passwordHelp: 'Catat dan berikan ke pemilik akun. Kata sandi ini wajib diganti saat ia masuk.',
     lastAdmin: 'Sekolah harus punya minimal satu admin aktif.',
     userHasMaterials: (n: number) =>
       `Pengguna ini punya ${n} materi. Nonaktifkan akunnya supaya materinya tetap ada.`,
@@ -216,15 +310,17 @@ const id = {
     title: 'Satu tempat untuk semua materi sekolah',
     intro:
       'QwikBase membantu guru membagikan materi dan siswa menemukannya lagi. Setiap sekolah punya instalasi dan data sendiri.',
-    tryTitle: 'Yang bisa kamu coba di sini',
+    tryTitle: LIVE ? 'Siapa bisa apa' : 'Yang bisa kamu coba di sini',
     tries: [
       ['Pengunjung', 'Cari dan baca materi publik tanpa masuk.'],
       ['Siswa', 'Lihat juga materi khusus siswa dan khusus kelasnya.'],
       ['Guru', 'Tulis materi, simpan sebagai draf, lalu terbitkan.'],
       ['Admin', 'Atur pengguna, kelas, mapel, dan nama sekolah.'],
     ],
-    dataTitle: 'Tentang data di pratinjau ini',
-    data: 'Sekolah, orang, dan materinya fiktif. Perubahan yang kamu buat hanya tersimpan di browser ini. Jangan masukkan data siswa sungguhan.',
+    dataTitle: LIVE ? 'Tentang data kamu' : 'Tentang data di pratinjau ini',
+    data: LIVE
+      ? 'Yang disimpan hanya nama, kelas, nama akun, dan kata sandi yang sudah diacak. Datanya dikelola sekolah ini. Hubungi admin untuk memperbaiki atau menghapusnya.'
+      : 'Sekolah, orang, dan materinya fiktif. Perubahan yang kamu buat hanya tersimpan di browser ini. Jangan masukkan data siswa sungguhan.',
     scopeTitle: 'Murni untuk materi',
     scope: 'QwikBase tidak mencakup kuis, nilai, atau absensi, supaya tetap sederhana.',
     openTitle: 'Bebas dipakai',

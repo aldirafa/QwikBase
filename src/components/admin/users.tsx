@@ -1,39 +1,29 @@
 'use client';
 
-import { Plus } from 'lucide-react';
+import { KeyRound, Plus, Upload } from 'lucide-react';
 import { useState } from 'react';
-import { materialsOfUser } from '@/lib/rules';
-import { newId, upsert } from '@/lib/store';
+import { type Change, PASSWORD_MIN } from '@/lib/changes';
+import { newId, newPassword } from '@/lib/id';
 import { t } from '@/lib/teks';
 import type { Database, Role, User } from '@/lib/types';
-import { toast } from '../toast';
-import { Confirm, Field } from '../ui';
-import { FormDialog, RowActions, sameName, Table } from './parts';
-import { save } from './save';
+import { Field } from '../ui';
+import { ImportStudents } from './import';
+import { FormDialog, RowActions, Table, useDelete } from './parts';
 
 const ROLES: Role[] = ['siswa', 'guru', 'admin'];
-
-const hasOtherAdmin = (db: Database, id: string) =>
-  db.users.some((u) => u.role === 'admin' && u.active && u.id !== id);
 
 export function UserPanel({ db }: { db: Database }) {
   const [query, setQuery] = useState('');
   const [role, setRole] = useState<Role | ''>('');
   const [editing, setEditing] = useState<User | null>(null);
-  const [deleting, setDeleting] = useState<User | null>(null);
+  const [importing, setImporting] = useState(false);
+  const { request, dialog } = useDelete();
   const q = query.trim().toLowerCase();
   const users = db.users
     .filter(
       (u) => (!role || u.role === role) && `${u.name} ${u.username}`.toLowerCase().includes(q),
     )
     .sort((a, b) => a.name.localeCompare(b.name, 'id'));
-
-  const requestDelete = (user: User) => {
-    const materials = materialsOfUser(db, user);
-    if (materials > 0) toast(t.admin.userHasMaterials(materials));
-    else if (user.role === 'admin' && !hasOtherAdmin(db, user.id)) toast(t.admin.lastAdmin);
-    else setDeleting(user);
-  };
 
   return (
     <>
@@ -70,7 +60,15 @@ export function UserPanel({ db }: { db: Database }) {
         </Field>
         <button
           type="button"
-          className="btn btn-primary sm:ml-auto"
+          className="btn btn-plain sm:ml-auto"
+          onClick={() => setImporting(true)}
+        >
+          <Upload aria-hidden size={18} />
+          {t.importer.open}
+        </button>
+        <button
+          type="button"
+          className="btn btn-primary"
           onClick={() =>
             setEditing({
               id: newId(),
@@ -107,7 +105,7 @@ export function UserPanel({ db }: { db: Database }) {
                 <RowActions
                   name={user.name}
                   onEdit={() => setEditing(user)}
-                  onDelete={() => requestDelete(user)}
+                  onDelete={() => request(user.name, { type: 'hapusPengguna', id: user.id })}
                 />
               </td>
             </tr>
@@ -115,59 +113,35 @@ export function UserPanel({ db }: { db: Database }) {
         </Table>
       )}
       {editing && <UserForm db={db} initial={editing} onClose={() => setEditing(null)} />}
-      {deleting && (
-        <Confirm
-          title={t.admin.deleteTitle(deleting.name)}
-          body={t.admin.deleteBody}
-          action={t.common.remove}
-          onClose={() => setDeleting(null)}
-          onConfirm={() => {
-            save(
-              (d) => ({ ...d, users: d.users.filter((u) => u.id !== deleting.id) }),
-              t.admin.deleted,
-            );
-            setDeleting(null);
-          }}
-        />
-      )}
+      {importing && <ImportStudents db={db} onClose={() => setImporting(false)} />}
+      {dialog}
     </>
   );
 }
 
 function UserForm({ db, initial, onClose }: { db: Database; initial: User; onClose: () => void }) {
   const [user, setUser] = useState(initial);
-  const [error, setError] = useState<string | null>(null);
+  const isNew = !db.users.some((u) => u.id === initial.id);
+  const [password, setPassword] = useState(() => (isNew ? newPassword() : undefined));
 
-  const submit = () => {
-    const before = db.users.find((u) => u.id === user.id);
-    if (db.users.some((u) => u.id !== user.id && sameName(u.username, user.username))) {
-      return setError(t.admin.usernameTaken);
-    }
-    if (before && before.role !== user.role && materialsOfUser(db, before) > 0) {
-      return setError(t.admin.roleHasMaterials);
-    }
-    if (
-      before?.role === 'admin' &&
-      !(user.role === 'admin' && user.active) &&
-      !hasOtherAdmin(db, user.id)
-    ) {
-      return setError(t.admin.lastAdmin);
-    }
+  const change = (): Change => {
     const { classId, ...rest } = user;
-    const next: User = {
-      ...rest,
-      name: user.name.trim(),
-      username: user.username.trim().toLowerCase(),
-      ...(user.role === 'siswa' ? { classId } : {}),
+    return {
+      type: 'simpanPengguna',
+      user: {
+        ...rest,
+        name: user.name.trim(),
+        username: user.username.trim().toLowerCase(),
+        ...(user.role === 'siswa' && classId ? { classId } : {}),
+      },
+      ...(password === undefined ? {} : { password }),
     };
-    if (save((d) => ({ ...d, users: upsert(d.users, next) }))) onClose();
   };
 
   return (
     <FormDialog
-      title={db.users.some((u) => u.id === initial.id) ? t.admin.editUser : t.admin.addUser}
-      error={error}
-      onSubmit={submit}
+      title={isNew ? t.admin.addUser : t.admin.editUser}
+      change={change}
       onClose={onClose}
     >
       <Field label={t.admin.name}>
@@ -226,10 +200,11 @@ function UserForm({ db, initial, onClose }: { db: Database; initial: User; onClo
               <select
                 {...props}
                 className="input"
-                required
+                required={user.active}
                 value={user.classId ?? ''}
                 onChange={(e) => setUser({ ...user, classId: e.target.value })}
               >
+                <option value="">{t.admin.chooseClass}</option>
                 {db.classes.map((c) => (
                   <option key={c.id} value={c.id}>
                     {c.name}
@@ -240,6 +215,28 @@ function UserForm({ db, initial, onClose }: { db: Database; initial: User; onClo
           </Field>
         )}
       </div>
+      {password === undefined ? (
+        <button type="button" className="btn btn-plain" onClick={() => setPassword(newPassword())}>
+          <KeyRound aria-hidden size={18} />
+          {t.admin.newPassword}
+        </button>
+      ) : (
+        <Field label={t.admin.firstPassword} help={t.admin.passwordHelp}>
+          {(props) => (
+            <input
+              {...props}
+              className="input"
+              required
+              minLength={PASSWORD_MIN}
+              maxLength={200}
+              autoComplete="off"
+              spellCheck={false}
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+            />
+          )}
+        </Field>
+      )}
       <label className="flex min-h-11 cursor-pointer items-center gap-3">
         <input
           type="checkbox"

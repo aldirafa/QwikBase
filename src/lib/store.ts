@@ -1,15 +1,28 @@
 'use client';
 
-import { useSyncExternalStore } from 'react';
-import { resolveViewer } from './rules';
+import { createContext, useContext, useSyncExternalStore } from 'react';
+import { saveChange } from '@/server/actions';
+import { applyChange, type Change, changeProblem } from './changes';
+import { LIVE } from './mode';
+import { countHidden, resolveViewer } from './rules';
 import { seed } from './seed';
+import { t } from './teks';
 import type { Database, Viewer, ViewerRole } from './types';
 
 /*
- * Penyimpanan khusus pratinjau: data contoh + perubahan pengunjung di localStorage.
- * Pada versi produksi, modul ini diganti pemanggilan server ke Postgres.
- * Komponen hanya memakai useStore, updateDatabase, dan setRole.
+ * Pintu data untuk semua komponen.
+ * Produksi: data dikirim layout lewat LiveContext, perubahan dikirim ke server.
+ * Pratinjau: data contoh dan perubahan pengunjung disimpan di localStorage.
  */
+export interface Store {
+  db: Database;
+  viewer: Viewer;
+  /** Jumlah materi yang baru terlihat setelah masuk. */
+  hidden: number;
+}
+
+export const LiveContext = createContext<Store | null>(null);
+
 const KEY = 'qwikbase-preview-v1';
 
 interface State {
@@ -65,10 +78,19 @@ function subscribe(listener: () => void) {
   };
 }
 
-/** Mengembalikan false kalau penyimpanan browser penuh atau diblokir. */
-export function updateDatabase(change: (db: Database) => Database): boolean {
-  const current = getSnapshot();
-  return commit({ ...current, db: change(current.db) });
+/** Mengembalikan alasan kalau perubahan gagal disimpan, atau null kalau berhasil. */
+export async function commitChange(change: Change): Promise<string | null> {
+  if (LIVE) {
+    try {
+      return await saveChange(change);
+    } catch {
+      return t.common.offline;
+    }
+  }
+  const { db, role } = getSnapshot();
+  const problem = changeProblem(db, resolveViewer(db, role), change);
+  if (problem) return problem;
+  return commit({ role, db: applyChange(db, change) }) ? null : t.common.storageFull;
 }
 
 export function setRole(role: ViewerRole): boolean {
@@ -79,30 +101,20 @@ export function resetPreview(): boolean {
   return commit({ db: seed, role: getSnapshot().role });
 }
 
-export function useStore(): { db: Database; viewer: Viewer } {
-  const current = useSyncExternalStore(subscribe, getSnapshot, () => initial);
-  return { db: current.db, viewer: resolveViewer(current.db, current.role) };
+export function useStore(): Store {
+  const live = useContext(LiveContext);
+  const { db, role } = useSyncExternalStore(subscribe, getSnapshot, () => initial);
+  if (live) return live;
+  const viewer = resolveViewer(db, role);
+  return { db, viewer, hidden: countHidden(db, viewer) };
 }
 
 const never = () => () => {};
-/** False saat render server dan hidrasi, true setelah data browser terbaca. */
+/** Di pratinjau: false sampai data browser terbaca. Di produksi datanya sudah ada sejak awal. */
 export function useReady(): boolean {
   return useSyncExternalStore(
     never,
     () => true,
-    () => false,
+    () => LIVE,
   );
-}
-
-/** crypto.randomUUID tidak tersedia di http biasa, misalnya server lokal sekolah. */
-export function newId(): string {
-  return Array.from(crypto.getRandomValues(new Uint8Array(8)), (n) =>
-    n.toString(16).padStart(2, '0'),
-  ).join('');
-}
-
-export function upsert<T extends { id: string }>(list: T[], item: T): T[] {
-  return list.some((x) => x.id === item.id)
-    ? list.map((x) => (x.id === item.id ? item : x))
-    : [...list, item];
 }

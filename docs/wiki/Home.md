@@ -10,7 +10,7 @@ Pilih panduan sesuai peranmu:
 - [Pemasangan](Pemasangan): menjalankan QwikBase sendiri
 - [Pengembangan](Pengembangan): struktur kode dan cara berkontribusi
 
-> **QwikBase masih berupa pratinjau.** Belum ada login, dan perubahan hanya tersimpan di browser yang kamu pakai. Jangan masukkan data siswa sungguhan.
+> Situs [qwikbase.vercel.app](https://qwikbase.vercel.app) adalah **pratinjau**: tanpa login, dan perubahan hanya tersimpan di browsermu. Jangan masukkan data siswa sungguhan di sana.
 
 ## Mulai mencoba
 

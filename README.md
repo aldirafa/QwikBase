@@ -49,13 +49,20 @@ Buka <http://localhost:3000>, lalu pilih peran di bagian atas halaman.
 ## Status
 
 > [!IMPORTANT]
-> QwikBase masih berupa **pratinjau**. Data contohnya fiktif, perubahan hanya tersimpan di browser, dan pembatasan akses masih simulasi. Jangan masukkan data siswa sungguhan.
+> Versi sekolah dengan login dan database sudah bisa dipasang, tetapi **belum pernah dipakai di sekolah sungguhan**. Coba dulu dengan data uji.
 
-Login, database Postgres, dan penyimpanan gambar dikerjakan di tahap berikutnya. Lihat [rencananya](docs/PLAN.md). Kuis, nilai, dan absensi memang di luar cakupan.
+QwikBase punya dua mode dari kode yang sama:
+
+| Mode | Kapan aktif | Data |
+| --- | --- | --- |
+| **Pratinjau** | `DATABASE_URL` kosong | Contoh fiktif, tersimpan di browser, tanpa login |
+| **Sekolah** | `DATABASE_URL` terisi saat build | Postgres milik sekolah, dengan login dan hak akses di server |
+
+Langkah untuk mode sekolah ada di [panduan pemasangan](https://github.com/aldirafa/QwikBase/wiki/Pemasangan). Kuis, nilai, dan absensi memang di luar cakupan.
 
 ## Untuk pengembang
 
-Dibuat dengan Next.js, TypeScript, Tailwind CSS, dan Bun. Penjelasan struktur kode, perintah, dan cara berkontribusi ada di [wiki pengembangan](https://github.com/aldirafa/QwikBase/wiki/Pengembangan).
+Dibuat dengan Next.js, TypeScript, Tailwind CSS, Postgres, dan Bun. Penjelasan struktur kode, perintah, dan cara berkontribusi ada di [wiki pengembangan](https://github.com/aldirafa/QwikBase/wiki/Pengembangan).
 
 ## Lisensi
 

@@ -4,9 +4,11 @@ import { RotateCcw } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useState } from 'react';
+import { LIVE } from '@/lib/mode';
 import { resetPreview, setRole, useStore } from '@/lib/store';
 import { t } from '@/lib/teks';
 import type { ViewerRole } from '@/lib/types';
+import { SignOutButton } from './account';
 import { Segmented } from './segmented';
 import { toast } from './toast';
 import { Confirm } from './ui';
@@ -79,8 +81,8 @@ export function Header() {
   ];
   return (
     <header className="on-dark bg-papan text-white">
-      <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-8 gap-y-1 px-4 py-3 sm:px-6">
-        <Link href="/" className="flex min-w-0 items-center gap-3">
+      <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-4 gap-y-1 px-4 py-3 md:gap-x-8 sm:px-6">
+        <Link href="/" className="flex min-w-0 flex-1 items-center gap-3 md:flex-none">
           <img
             src="/icon.svg"
             alt=""
@@ -93,7 +95,10 @@ export function Header() {
             <span className="block truncate text-sm text-white/80">{db.school.tagline}</span>
           </span>
         </Link>
-        <nav aria-label={t.nav.label} className="-mx-3 flex sm:ml-auto">
+        <nav
+          aria-label={t.nav.label}
+          className="order-3 -mx-3 flex w-full md:order-2 md:ml-auto md:w-auto"
+        >
           {links.map(({ href, label }) => {
             const active = pathname === href || (href === '/guru' && pathname.startsWith('/guru/'));
             return (
@@ -108,9 +113,33 @@ export function Header() {
             );
           })}
         </nav>
-        <p className="hidden text-sm text-white/80 md:block">
-          {viewer.user ? t.nav.signedInAs(viewer.user.name) : t.nav.guest}
-        </p>
+        {LIVE ? (
+          <div className="order-2 -mr-3 ml-auto flex items-center md:order-3 md:ml-0">
+            {viewer.user ? (
+              <>
+                <Link
+                  href="/akun"
+                  className="flex min-h-11 items-center px-3 text-sm hover:underline"
+                >
+                  <span className="sm:hidden">{t.nav.account}</span>
+                  <span className="hidden sm:inline">{viewer.user.name}</span>
+                </Link>
+                <SignOutButton />
+              </>
+            ) : (
+              <Link
+                href="/masuk"
+                className="flex min-h-11 items-center px-3 font-semibold hover:underline"
+              >
+                {t.account.signIn}
+              </Link>
+            )}
+          </div>
+        ) : (
+          <p className="order-3 hidden text-sm text-white/80 md:block">
+            {viewer.user ? t.nav.signedInAs(viewer.user.name) : t.nav.guest}
+          </p>
+        )}
       </div>
     </header>
   );

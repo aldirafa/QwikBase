@@ -3,19 +3,17 @@
 import { Check, Plus } from 'lucide-react';
 import { useState } from 'react';
 import { textOn } from '@/lib/format';
+import { newId } from '@/lib/id';
 import { materialsOfSubject } from '@/lib/rules';
 import { SUBJECT_COLORS } from '@/lib/seed/people';
-import { newId, upsert } from '@/lib/store';
 import { t } from '@/lib/teks';
 import type { Database, Subject } from '@/lib/types';
-import { toast } from '../toast';
-import { Confirm, Field } from '../ui';
-import { FormDialog, RowActions, sameName, Table } from './parts';
-import { save } from './save';
+import { Field } from '../ui';
+import { FormDialog, RowActions, Table, useDelete } from './parts';
 
 export function SubjectPanel({ db }: { db: Database }) {
   const [editing, setEditing] = useState<Subject | null>(null);
-  const [deleting, setDeleting] = useState<Subject | null>(null);
+  const { request, dialog } = useDelete();
   return (
     <>
       <button
@@ -46,7 +44,7 @@ export function SubjectPanel({ db }: { db: Database }) {
                 <RowActions
                   name={s.name}
                   onEdit={() => setEditing(s)}
-                  onDelete={() => (used > 0 ? toast(t.admin.subjectInUse(used)) : setDeleting(s))}
+                  onDelete={() => request(s.name, { type: 'hapusMapel', id: s.id })}
                 />
               </td>
             </tr>
@@ -54,21 +52,7 @@ export function SubjectPanel({ db }: { db: Database }) {
         })}
       </Table>
       {editing && <SubjectForm db={db} initial={editing} onClose={() => setEditing(null)} />}
-      {deleting && (
-        <Confirm
-          title={t.admin.deleteTitle(deleting.name)}
-          body={t.admin.deleteBody}
-          action={t.common.remove}
-          onClose={() => setDeleting(null)}
-          onConfirm={() => {
-            save(
-              (d) => ({ ...d, subjects: d.subjects.filter((s) => s.id !== deleting.id) }),
-              t.admin.deleted,
-            );
-            setDeleting(null);
-          }}
-        />
-      )}
+      {dialog}
     </>
   );
 }
@@ -83,21 +67,12 @@ function SubjectForm({
   onClose: () => void;
 }) {
   const [item, setItem] = useState(initial);
-  const [error, setError] = useState<string | null>(null);
-  const submit = () => {
-    if (db.subjects.some((s) => s.id !== item.id && sameName(s.name, item.name))) {
-      return setError(t.admin.nameTaken);
-    }
-    const next = { ...item, name: item.name.trim() };
-    if (save((d) => ({ ...d, subjects: upsert(d.subjects, next) }))) onClose();
-  };
   return (
     <FormDialog
       title={
         db.subjects.some((s) => s.id === initial.id) ? t.admin.editSubject : t.admin.addSubject
       }
-      error={error}
-      onSubmit={submit}
+      change={() => ({ type: 'simpanMapel', item: { ...item, name: item.name.trim() } })}
       onClose={onClose}
     >
       <Field label={t.admin.subjectName}>

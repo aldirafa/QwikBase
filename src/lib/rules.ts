@@ -29,24 +29,44 @@ export interface Filters {
   teacherId: string;
 }
 
-const normalize = (value: string) => value.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '');
+export const normalize = (value: string) =>
+  value.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '');
 
-function searchText(material: Material, db: Database): string {
-  return normalize(
+/** Teks materi yang bisa dicari, sudah dinormalkan. */
+export const materialText = (material: Material): string =>
+  normalize(
     [
       material.title,
       material.summary,
-      db.subjects.find((s) => s.id === material.subjectId)?.name,
-      db.users.find((u) => u.id === material.teacherId)?.name,
       ...material.blocks.flatMap((b) =>
         b.type === 'teks' ? [b.markdown] : b.type === 'gambar' ? [b.caption, b.alt] : [b.title],
       ),
     ].join(' '),
   );
-}
 
-/** Materi terbit yang boleh dilihat, sesuai filter, terbaru lebih dulu. */
-export function findMaterials(db: Database, viewer: Viewer, filters: Filters): Material[] {
+const searchText = (material: Material, db: Database): string =>
+  [
+    materialText(material),
+    normalize(db.subjects.find((s) => s.id === material.subjectId)?.name ?? ''),
+    normalize(db.users.find((u) => u.id === material.teacherId)?.name ?? ''),
+  ].join(' ');
+
+/** Materi terbit yang belum bisa dilihat pengunjung karena belum masuk. */
+export const countHidden = (db: Database, viewer: Viewer) =>
+  viewer.role === 'pengunjung'
+    ? db.materials.filter((m) => m.status === 'terbit' && m.visibility !== 'publik').length
+    : 0;
+
+/**
+ * Materi terbit yang boleh dilihat, sesuai filter, terbaru lebih dulu.
+ * foundIds: hasil pencarian isi dari server, karena versi produksi tidak mengirim isi ke daftar.
+ */
+export function findMaterials(
+  db: Database,
+  viewer: Viewer,
+  filters: Filters,
+  foundIds: string[] = [],
+): Material[] {
   const words = normalize(filters.query).split(/\s+/).filter(Boolean);
   return db.materials
     .filter(
@@ -58,7 +78,7 @@ export function findMaterials(db: Database, viewer: Viewer, filters: Filters): M
         (!filters.teacherId || m.teacherId === filters.teacherId),
     )
     .filter((m) => {
-      if (words.length === 0) return true;
+      if (words.length === 0 || foundIds.includes(m.id)) return true;
       const text = searchText(m, db);
       return words.every((word) => text.includes(word));
     })

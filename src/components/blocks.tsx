@@ -53,7 +53,7 @@ function BlockView({ block }: { block: Block }) {
   }
 }
 
-function Picture({ block }: { block: Extract<Block, { type: 'gambar' }> }) {
+export function Picture({ block }: { block: Extract<Block, { type: 'gambar' }> }) {
   const [failed, setFailed] = useState(false);
   const source = imageSource(block.src);
   if (source.kind === 'invalid') return null;

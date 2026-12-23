@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { useState } from 'react';
 import { formatDate } from '@/lib/format';
 import { useListMotion } from '@/lib/motion';
-import { updateDatabase, useStore } from '@/lib/store';
+import { commitChange, useStore } from '@/lib/store';
 import { t } from '@/lib/teks';
 import type { Material } from '@/lib/types';
 import { toast } from './toast';
@@ -84,12 +84,9 @@ export function MaterialManager({
           body={t.teacher.deleteBody}
           action={t.common.remove}
           onClose={() => setDeleting(null)}
-          onConfirm={() => {
-            const ok = updateDatabase((d) => ({
-              ...d,
-              materials: d.materials.filter((m) => m.id !== deleting.id),
-            }));
-            toast(ok ? t.teacher.deleted : t.common.storageFull);
+          onConfirm={async () => {
+            const problem = await commitChange({ type: 'hapusMateri', id: deleting.id });
+            toast(problem ?? t.teacher.deleted);
             setDeleting(null);
           }}
         />

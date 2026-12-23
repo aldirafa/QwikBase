@@ -2,7 +2,9 @@
 
 import { X } from 'lucide-react';
 import Link from 'next/link';
-import { type ReactNode, useEffect, useId, useRef } from 'react';
+import { type ReactNode, useEffect, useId, useRef, useState } from 'react';
+import { LIVE } from '@/lib/mode';
+import { useStore } from '@/lib/store';
 import { t } from '@/lib/teks';
 import type { Grade } from '@/lib/types';
 
@@ -11,12 +13,14 @@ export function Loading() {
 }
 
 export function Notice({ title, body }: { title: string; body: string }) {
+  const { viewer } = useStore();
+  const signIn = LIVE && !viewer.user;
   return (
     <div className="mx-auto max-w-xl px-4 py-20">
       <h1 className="text-3xl font-bold">{title}</h1>
       <p className="mt-3 text-lg text-pudar">{body}</p>
-      <Link href="/" className="btn btn-primary mt-6">
-        {t.common.goShelf}
+      <Link href={signIn ? '/masuk' : '/'} className="btn btn-primary mt-6">
+        {signIn ? t.account.signIn : t.common.goShelf}
       </Link>
     </div>
   );
@@ -123,9 +127,15 @@ export function Confirm({
   title: string;
   body: string;
   action: string;
-  onConfirm: () => void;
+  onConfirm: () => void | Promise<void>;
   onClose: () => void;
 }) {
+  const [busy, setBusy] = useState(false);
+  const confirm = async () => {
+    setBusy(true);
+    await onConfirm();
+    setBusy(false);
+  };
   return (
     <Dialog title={title} onClose={onClose}>
       <p>{body}</p>
@@ -133,7 +143,7 @@ export function Confirm({
         <button type="button" className="btn btn-plain" onClick={onClose}>
           {t.common.cancel}
         </button>
-        <button type="button" className="btn btn-danger" onClick={onConfirm}>
+        <button type="button" className="btn btn-danger" disabled={busy} onClick={confirm}>
           {action}
         </button>
       </div>

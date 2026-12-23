@@ -12,7 +12,13 @@ export async function resizeImage(file: File, maxSide = 1200): Promise<string> {
     const context = canvas.getContext('2d');
     if (!context) throw new Error('Canvas tidak tersedia');
     context.drawImage(image, 0, 0, canvas.width, canvas.height);
-    return canvas.toDataURL('image/webp', 0.8);
+    const webp = canvas.toDataURL('image/webp', 0.8);
+    if (webp.startsWith('data:image/webp')) return webp;
+    // Safari tidak bisa membuat WebP dan diam-diam memberi PNG yang jauh lebih besar.
+    context.globalCompositeOperation = 'destination-over';
+    context.fillStyle = '#fff';
+    context.fillRect(0, 0, canvas.width, canvas.height);
+    return canvas.toDataURL('image/jpeg', 0.85);
   } finally {
     URL.revokeObjectURL(url);
   }

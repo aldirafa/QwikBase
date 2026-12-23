@@ -15,13 +15,17 @@ import {
   Type,
   Upload,
 } from 'lucide-react';
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { newId } from '@/lib/id';
+import { driveFileId, imageSource } from '@/lib/media';
+import { LIVE } from '@/lib/mode';
 import { useListMotion } from '@/lib/motion';
 import { resizeImage } from '@/lib/resize';
 import { blockProblem } from '@/lib/rules';
-import { newId } from '@/lib/store';
 import { t } from '@/lib/teks';
 import type { Block, BlockType } from '@/lib/types';
+import { uploadImage } from '@/server/actions';
+import { Picture } from './blocks';
 import { toast } from './toast';
 import { Field } from './ui';
 
@@ -265,6 +269,17 @@ function TextFields({ value, onChange }: { value: string; onChange: (value: stri
   );
 }
 
+/** Mengembalikan alamat gambar di server, atau null kalau gagal. */
+async function sendImage(dataUrl: string): Promise<string | null> {
+  const form = new FormData();
+  form.set('gambar', await (await fetch(dataUrl)).blob());
+  try {
+    return await uploadImage(form);
+  } catch {
+    return null;
+  }
+}
+
 function ImageFields({
   block,
   onChange,
@@ -273,7 +288,9 @@ function ImageFields({
   onChange: (block: Block) => void;
 }) {
   const file = useRef<HTMLInputElement>(null);
-  const uploaded = block.src.startsWith('data:');
+  const [busy, setBusy] = useState(false);
+  const uploaded = /^(data:|\/gambar\/)/.test(block.src);
+  const source = imageSource(block.src);
   // Teks lain bisa diedit selama gambar diproses, jadi pakai isi blok yang terbaru.
   const latest = useRef(block);
   useEffect(() => {
@@ -281,12 +298,16 @@ function ImageFields({
   }, [block]);
   const upload = async (picked: File | undefined) => {
     if (!picked) return;
+    setBusy(true);
     try {
-      const src = await resizeImage(picked);
-      onChange({ ...latest.current, src });
+      const resized = await resizeImage(picked);
+      const src = LIVE ? await sendImage(resized) : resized;
+      if (src) onChange({ ...latest.current, src });
+      else toast(t.editor.imageRejected);
     } catch {
       toast(t.editor.imageFailed);
     }
+    setBusy(false);
   };
   return (
     <>
@@ -315,9 +336,14 @@ function ImageFields({
         </div>
       ) : (
         <>
-          <button type="button" className="btn btn-plain" onClick={() => file.current?.click()}>
+          <button
+            type="button"
+            className="btn btn-plain"
+            disabled={busy}
+            onClick={() => file.current?.click()}
+          >
             <Upload aria-hidden size={18} />
-            {t.editor.imageUpload}
+            {busy ? t.editor.imageUploading : t.editor.imageUpload}
           </button>
           <Input
             label={t.editor.imageUrl}
@@ -325,6 +351,15 @@ function ImageFields({
             value={block.src}
             onChange={(src) => onChange({ ...block, src })}
           />
+          {source.kind === 'link' && (
+            <p role="status" className="rounded-md bg-stabilo px-4 py-3 font-semibold">
+              {t.editor.imageLinkOnly}
+            </p>
+          )}
+          {/* Langsung terlihat kalau berkasnya lupa dibagikan. */}
+          {(source.kind === 'iframe' || driveFileId(block.src)) && (
+            <Picture key={block.src} block={{ ...block, caption: '' }} />
+          )}
         </>
       )}
       <Input

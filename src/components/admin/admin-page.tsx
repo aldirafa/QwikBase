@@ -1,14 +1,14 @@
 'use client';
 
 import { type FormEvent, useState } from 'react';
-import { useReady, useStore } from '@/lib/store';
+import { commitChange, useReady, useStore } from '@/lib/store';
 import { t } from '@/lib/teks';
 import type { Database } from '@/lib/types';
 import { MaterialManager } from '../material-manager';
 import { Segmented } from '../segmented';
+import { toast } from '../toast';
 import { Field, Loading, Notice } from '../ui';
 import { ClassPanel } from './classes';
-import { save } from './save';
 import { SubjectPanel } from './subjects';
 import { UserPanel } from './users';
 
@@ -47,9 +47,12 @@ export function AdminPage() {
 
 function SchoolPanel({ db }: { db: Database }) {
   const [school, setSchool] = useState(db.school);
-  const submit = (event: FormEvent) => {
+  const [busy, setBusy] = useState(false);
+  const submit = async (event: FormEvent) => {
     event.preventDefault();
-    save((d) => ({ ...d, school }));
+    setBusy(true);
+    toast((await commitChange({ type: 'simpanSekolah', school })) ?? t.admin.saved);
+    setBusy(false);
   };
   const fields = [
     ['name', t.admin.schoolName, t.admin.schoolHelp],
@@ -73,7 +76,7 @@ function SchoolPanel({ db }: { db: Database }) {
           )}
         </Field>
       ))}
-      <button type="submit" className="btn btn-primary">
+      <button type="submit" className="btn btn-primary" disabled={busy}>
         {t.common.save}
       </button>
     </form>

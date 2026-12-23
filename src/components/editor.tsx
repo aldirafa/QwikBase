@@ -2,9 +2,11 @@
 
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
+import { newId } from '@/lib/id';
+import { LIVE } from '@/lib/mode';
 import { reducedMotion } from '@/lib/motion';
 import { canEdit, type MaterialProblem, materialProblems } from '@/lib/rules';
-import { newId, updateDatabase, upsert, useReady, useStore } from '@/lib/store';
+import { commitChange, useReady, useStore } from '@/lib/store';
 import { t } from '@/lib/teks';
 import {
   type Database,
@@ -21,13 +23,18 @@ import { Segmented } from './segmented';
 import { toast } from './toast';
 import { Field, Loading, Notice } from './ui';
 
-export function EditorPage() {
+/** stored: materi lengkap dari server. Di pratinjau, isinya sudah ada di store. */
+export function EditorPage({ stored }: { stored?: Material | null }) {
   const { db, viewer } = useStore();
   const ready = useReady();
   const id = useSearchParams().get('id');
   if (!ready) return <Loading />;
 
-  const existing = id ? db.materials.find((m) => m.id === id) : undefined;
+  const existing = LIVE
+    ? (stored ?? undefined)
+    : id
+      ? db.materials.find((m) => m.id === id)
+      : undefined;
   if (id && (!existing || !canEdit(existing, viewer))) {
     return <Notice title={t.material.lockedTitle} body={t.material.locked} />;
   }
@@ -70,6 +77,7 @@ function Editor({
   const [draft, setDraft] = useState<Material>(() => existing ?? blank(db, viewer));
   const [dirty, setDirty] = useState(false);
   const [preview, setPreview] = useState(false);
+  const [busy, setBusy] = useState(false);
   const [problems, setProblems] = useState<MaterialProblem[]>([]);
 
   useEffect(() => {
@@ -84,7 +92,7 @@ function Editor({
     setDirty(true);
   };
 
-  const save = (status: MaterialStatus) => {
+  const save = async (status: MaterialStatus) => {
     const next = {
       ...draft,
       status,
@@ -105,10 +113,10 @@ function Editor({
       });
       return;
     }
-    if (!updateDatabase((d) => ({ ...d, materials: upsert(d.materials, next) }))) {
-      toast(t.common.storageFull);
-      return;
-    }
+    setBusy(true);
+    const problem = await commitChange({ type: 'simpanMateri', material: next });
+    setBusy(false);
+    if (problem) return toast(problem);
     setDirty(false);
     toast(status === 'terbit' ? t.editor.published : t.editor.saved, t.status[status]);
     router.push(
@@ -272,10 +280,20 @@ function Editor({
               </ul>
             )}
             {dirty && <p className="text-sm text-pudar">{t.editor.unsaved}</p>}
-            <button type="button" className="btn btn-primary w-full" onClick={() => save('terbit')}>
+            <button
+              type="button"
+              className="btn btn-primary w-full"
+              disabled={busy}
+              onClick={() => save('terbit')}
+            >
               {t.editor.publish}
             </button>
-            <button type="button" className="btn btn-plain w-full" onClick={() => save('draf')}>
+            <button
+              type="button"
+              className="btn btn-plain w-full"
+              disabled={busy}
+              onClick={() => save('draf')}
+            >
               {t.editor.saveDraft}
             </button>
           </div>

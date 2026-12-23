@@ -4,14 +4,17 @@ import { Check, Copy, Pencil } from 'lucide-react';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { formatDate, textOn } from '@/lib/format';
+import { LIVE } from '@/lib/mode';
 import { canEdit, canView, findMaterials } from '@/lib/rules';
 import { useReady, useStore } from '@/lib/store';
 import { t } from '@/lib/teks';
+import type { Material } from '@/lib/types';
 import { Blocks } from './blocks';
 import { toast } from './toast';
 import { GradeTag, Loading, Notice } from './ui';
 
-export function MaterialPage({ id }: { id: string }) {
+/** stored: materi lengkap dari server. Di pratinjau, isinya sudah ada di store. */
+export function MaterialPage({ id, stored }: { id: string; stored?: Material | null }) {
   const { db, viewer } = useStore();
   const ready = useReady();
   const [copied, setCopied] = useState(false);
@@ -22,7 +25,7 @@ export function MaterialPage({ id }: { id: string }) {
   }, [copied]);
   if (!ready) return <Loading />;
 
-  const material = db.materials.find((m) => m.id === id);
+  const material = LIVE ? stored : db.materials.find((m) => m.id === id);
   if (!material || !canView(material, viewer)) {
     return <Notice title={t.material.lockedTitle} body={t.material.locked} />;
   }

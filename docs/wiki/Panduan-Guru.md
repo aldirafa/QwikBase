@@ -39,9 +39,9 @@ Pilih teksnya, lalu klik tombol di atas kotak tulis. Kamu juga bisa mengetik tan
 
 **Mengunggah langsung** adalah cara yang paling andal. Gambar otomatis dikecilkan supaya cepat dibuka.
 
-**Dari Google Drive:** klik kanan gambar, pilih **Bagikan**, ubah aksesnya ke **Siapa saja yang memiliki link**, lalu tempel tautannya.
+**Dari Google Drive:** klik kanan gambar, pilih **Bagikan**, ubah aksesnya ke **Siapa saja yang memiliki link**, lalu tempel tautannya. Gambarnya langsung tampil di editor. Kalau tidak tampil, periksa lagi aksesnya.
 
-**Dari OneDrive:** tautan berbagi biasa hanya tampil sebagai tautan. Supaya gambarnya tampil, pakai alamat `https://onedrive.live.com/embed...` dari menu **Sematkan**.
+**Dari OneDrive:** tautan berbagi biasa hanya tampil sebagai tombol **Buka gambar**, dan editor akan memperingatkanmu. Supaya gambarnya tampil, pakai alamat `https://onedrive.live.com/embed...` dari menu **Sematkan**.
 
 Isi **Deskripsi gambar** dengan hal penting yang terlihat di gambar. Siswa yang memakai pembaca layar mengandalkannya.
 

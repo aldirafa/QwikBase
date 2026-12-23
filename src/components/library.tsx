@@ -1,13 +1,16 @@
 'use client';
 
 import { Search } from 'lucide-react';
+import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { textOn } from '@/lib/format';
+import { LIVE } from '@/lib/mode';
 import { type Filters, findMaterials } from '@/lib/rules';
 import { useReady, useStore } from '@/lib/store';
 import { t } from '@/lib/teks';
 import { GRADES, type Subject } from '@/lib/types';
+import { searchMaterials } from '@/server/actions';
 import { MaterialList } from './material-list';
 import { Loading } from './ui';
 
@@ -15,7 +18,7 @@ const PARAMS = { query: 'cari', grade: 'jenjang', subjectId: 'mapel', teacherId:
 const EMPTY: Filters = { query: '', grade: '', subjectId: '', teacherId: '' };
 
 export function Library() {
-  const { db, viewer } = useStore();
+  const { db, viewer, hidden } = useStore();
   const ready = useReady();
   const params = useSearchParams();
   const [filters, setFilters] = useState<Filters>(() => ({
@@ -24,6 +27,7 @@ export function Library() {
     subjectId: params.get(PARAMS.subjectId) ?? '',
     teacherId: params.get(PARAMS.teacherId) ?? '',
   }));
+  const foundIds = useContentSearch(filters.query);
   if (!ready) return <Loading />;
 
   const apply = (next: Filters) => {
@@ -36,16 +40,12 @@ export function Library() {
     window.history.replaceState(null, '', search.size ? `/?${search}` : '/');
   };
 
-  const results = findMaterials(db, viewer, filters);
-  const onShelf = findMaterials(db, viewer, { ...filters, subjectId: '' });
+  const results = findMaterials(db, viewer, filters, foundIds);
+  const onShelf = findMaterials(db, viewer, { ...filters, subjectId: '' }, foundIds);
   const everything = findMaterials(db, viewer, EMPTY);
   const teachers = db.users.filter(
     (u) => u.role === 'guru' && everything.some((m) => m.teacherId === u.id),
   );
-  const hidden =
-    viewer.role === 'pengunjung'
-      ? db.materials.filter((m) => m.status === 'terbit').length - everything.length
-      : 0;
   const filtered = Object.values(filters).some(Boolean);
 
   return (
@@ -137,11 +137,43 @@ export function Library() {
           </div>
         )}
         {hidden > 0 && (
-          <p className="mt-6 rounded-md bg-kertas px-5 py-4">{t.shelf.guestNote(hidden)}</p>
+          <p className="mt-6 rounded-md bg-kertas px-5 py-4">
+            {t.shelf.guestNote(hidden)}
+            {LIVE && (
+              <>
+                {' '}
+                <Link href="/masuk" className="link">
+                  {t.account.signIn}
+                </Link>
+              </>
+            )}
+          </p>
         )}
       </section>
     </>
   );
+}
+
+/** Di produksi, isi materi dicari server karena tidak ikut dikirim ke daftar. */
+function useContentSearch(query: string): string[] {
+  const [found, setFound] = useState<{ query: string; ids: string[] }>({ query: '', ids: [] });
+  useEffect(() => {
+    if (!LIVE || !query.trim()) return;
+    let cancelled = false;
+    const timer = setTimeout(async () => {
+      try {
+        const ids = await searchMaterials(query);
+        if (!cancelled) setFound({ query, ids });
+      } catch {
+        // Hasil dari judul dan ringkasan tetap tampil.
+      }
+    }, 300);
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [query]);
+  return found.query === query ? found.ids : [];
 }
 
 interface ShelfProps {
